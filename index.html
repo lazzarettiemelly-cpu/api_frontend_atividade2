@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>CineStream</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, Helvetica, sans-serif;
+    }
+
+    body{
+      background:#070707;
+      color:white;
+      display:flex;
+    }
+
+    /* ================= SIDEBAR ================= */
+
+    .sidebar{
+      width:230px;
+      height:100vh;
+      background:#0f0f0f;
+      border-right:1px solid #1f1f1f;
+      padding:25px 20px;
+      position:fixed;
+      left:0;
+      top:0;
+    }
+
+    .logo{
+      color:#ff2b2b;
+      margin-bottom:40px;
+      font-size:24px;
+    }
+
+    .menu{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .menu a{
+      text-decoration:none;
+      color:#bdbdbd;
+      padding:12px;
+      border-radius:10px;
+      transition:0.3s;
+    }
+
+    .menu a:hover{
+      background:#1a1a1a;
+      color:white;
+    }
+
+    .menu .active{
+      background:#ff2b2b20;
+      color:#ff4b4b;
+    }
+
+    /* ================= MAIN ================= */
+
+    .main{
+      margin-left:230px;
+      width:100%;
+      padding:30px;
+    }
+
+    /* ================= NAVBAR ================= */
+
+    .navbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:30px;
+    }
+
+    .search{
+      width:300px;
+      padding:12px;
+      border:none;
+      outline:none;
+      border-radius:10px;
+      background:#161616;
+      color:white;
+    }
+
+    /* ================= HERO ================= */
+
+    .hero{
+      height:320px;
+      border-radius:20px;
+      overflow:hidden;
+      position:relative;
+      margin-bottom:40px;
+      background:url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1470&auto=format&fit=crop') center/cover;
+    }
+
+    .overlay{
+      width:100%;
+      height:100%;
+      background:linear-gradient(to right, rgba(0,0,0,0.9), transparent);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      padding:40px;
+    }
+
+    .overlay h1{
+      font-size:48px;
+      margin-bottom:10px;
+    }
+
+    .overlay p{
+      max-width:500px;
+      color:#c7c7c7;
+      margin-bottom:20px;
+    }
+
+    .watch-btn{
+      width:180px;
+      padding:14px;
+      border:none;
+      border-radius:12px;
+      background:#ff2b2b;
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+      transition:0.3s;
+    }
+
+    .watch-btn:hover{
+      background:#ff4444;
+    }
+
+    /* ================= SECTION ================= */
+
+    .section-title{
+      margin-bottom:20px;
+      font-size:24px;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+      gap:20px;
+      margin-bottom:50px;
+    }
+
+    .card{
+      background:#121212;
+      border-radius:15px;
+      overflow:hidden;
+      transition:0.3s;
+      position:relative;
+    }
+
+    .card:hover{
+      transform:translateY(-5px);
+    }
+
+    .card img{
+      width:100%;
+      height:250px;
+      object-fit:cover;
+    }
+
+    .card-content{
+      padding:15px;
+    }
+
+    .card-content p{
+      margin-bottom:10px;
+    }
+
+    .fav-btn{
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:10px;
+      background:#ff2b2b;
+      color:white;
+      cursor:pointer;
+    }
+
+    .fav-btn:hover{
+      background:#ff4444;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+
+  <aside class="sidebar">
+
+    <h1 class="logo">CineStream</h1>
+
+    <nav class="menu">
+      <a href="#" class="active">Home</a>
+      <a href="#">Movies</a>
+      <a href="#">Favorites</a>
+      <a href="#">Profile</a>
+      <a href="#">Settings</a>
+    </nav>
+
+  </aside>
+
+  <!-- MAIN -->
+
+  <main class="main">
+
+    <!-- NAVBAR -->
+
+    <header class="navbar">
+
+      <input type="text" placeholder="Pesquisar..." class="search">
+
+      <div>
+        👤
+      </div>
+
+    </header>
+
+    <!-- HERO -->
+
+    <section class="hero">
+
+      <div class="overlay">
+
+        <h1>Desventuras em Série</h1>
+
+        <p>
+          Uma jornada misteriosa cheia de enigmas,
+          perigos e descobertas inesperadas.
+        </p>
+
+        <button class="watch-btn">
+          Assistir Agora
+        </button>
+
+      </div>
+
+    </section>
+
+    <!-- CATÁLOGO -->
+
+    <section>
+
+      <h2 class="section-title">
+        Recommended For You
+      </h2>
+
+      <div id="catalogo" class="cards"></div>
+
+    </section>
+
+    <!-- FAVORITOS -->
+
+    <section>
+
+      <h2 class="section-title">
+        Your Favorites
+      </h2>
+
+      <div id="favoritos" class="cards"></div>
+
+    </section>
+
+  </main>
+
+<script>
+
+const API = "http://localhost:3000";
+const usuarioId = 1;
+
+// ===================== CARREGAR FILMES =====================
+
+async function carregarFilmes() {
+
+  const res = await fetch(API + "/filmes");
+
+  const filmes = await res.json();
+
+  const container = document.getElementById("catalogo");
+
+  container.innerHTML = "";
+
+  filmes.forEach(filme => {
+
+    container.innerHTML += `
+    
+      <div class="card">
+
+        <img src="${filme.imagem || 'https://via.placeholder.com/300x400'}">
+
+        <div class="card-content">
+
+          <p>${filme.titulo}</p>
+
+          <button class="fav-btn" onclick="favoritar(${filme.id})">
+            ❤️ Favoritar
+          </button>
+
+        </div>
+
+      </div>
+
+    `;
+  });
+}
+
+// ===================== FAVORITAR =====================
+
+async function favoritar(id_filme) {
+
+  await fetch(API + "/favoritos", {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      id_usuario: usuarioId,
+      id_filme: id_filme
+    })
+
+  });
+
+  carregarFavoritos();
+}
+
+// ===================== CARREGAR FAVORITOS =====================
+
+async function carregarFavoritos() {
+
+  const res = await fetch(API + "/favoritos/usuario/" + usuarioId);
+
+  const filmes = await res.json();
+
+  const container = document.getElementById("favoritos");
+
+  container.innerHTML = "";
+
+  filmes.forEach(filme => {
+
+    if (!filme) return;
+
+    container.innerHTML += `
+
+      <div class="card">
+
+        <img src="${filme.imagem || 'https://via.placeholder.com/300x400'}">
+
+        <div class="card-content">
+
+          <p>${filme.titulo}</p>
+
+        </div>
+
+      </div>
+
+    `;
+  });
+}
+
+// ===================== INICIAR =====================
+
+carregarFilmes();
+
+carregarFavoritos();
+
+</script>
+
+</body>
+</html>
